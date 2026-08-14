@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders & Tracking — CodeAlpha E-Commerce Store</title>
+  <meta name="description" content="View past order history, check shipping status, track deliveries, and print invoices.">
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Sticky Glass Navbar -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <span>AlphaStore</span>
+        <span class="brand-badge">CodeAlpha</span>
+      </a>
+
+      <div class="nav-actions">
+        <button class="action-btn" id="theme-toggle-btn" title="Toggle Theme">
+          <div id="theme-icon-container">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </div>
+        </button>
+        <button class="action-btn" id="btn-open-cart" title="Shopping Cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span class="action-badge" id="cart-badge-count" style="display: none;">0</span>
+        </button>
+        <div id="user-menu-container"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <div style="background: radial-gradient(circle at 50% 50%, var(--primary-light) 0%, transparent 60%); padding: 3rem 0 2rem; text-align: center; border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <span class="hero-pill">📦 Real-Time Order Management</span>
+      <h1 style="font-size: 2.4rem; font-weight: 800; margin-bottom: 0.5rem;">My Orders & Package Tracking</h1>
+      <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 1.5rem;">
+        Check delivery progress, download itemized tax invoices, and manage your past purchases.
+      </p>
+
+      <!-- Instant Order Lookup Bar -->
+      <form id="order-tracking-form" style="max-width: 480px; margin: 0 auto; display: flex; gap: 0.5rem;">
+        <input type="text" id="track-order-input" class="form-input" placeholder="Enter Order # (e.g. CA-2026-10492)" required style="border-radius: var(--radius-full); padding: 0.75rem 1.25rem;">
+        <button type="submit" class="btn-primary" style="padding: 0.75rem 1.5rem; white-space: nowrap;">Track Order</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Orders Container -->
+  <main class="container" style="max-width: 860px; padding: 3rem 1.5rem 5rem;">
+    <div id="guest-orders-notice" style="display: none; margin-bottom: 1.5rem;"></div>
+    <div id="orders-list-container">
+      <!-- Populated by orders.js -->
+    </div>
+  </main>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="cart-drawer-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title">Shopping Cart</h3>
+      <button class="drawer-close-btn" id="cart-drawer-close">✕</button>
+    </div>
+    <div class="free-shipping-bar">
+      <p id="shipping-progress-text">Add $100 to unlock FREE Express Delivery</p>
+      <div class="shipping-progress-track">
+        <div class="shipping-progress-fill" id="shipping-progress-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+    <div class="cart-items-list" id="cart-drawer-items"></div>
+    <div class="drawer-footer" id="cart-drawer-footer">
+      <button class="btn-checkout" onclick="window.location.href='index.html'">
+        <span>Back to Storefront</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Account Access</h3>
+        <button class="drawer-close-btn" id="auth-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login-btn">Sign In</button>
+          <button class="auth-tab" id="tab-register-btn">Create Account</button>
+        </div>
+        <div class="demo-account-box">
+          <div>
+            <p style="font-weight: 700; color: var(--primary);">Quick Demo Account</p>
+            <p style="color: var(--text-secondary); font-size: 0.8rem;">demo@codealpha.com • codealpha123</p>
+          </div>
+          <button type="button" class="btn-fill-demo" id="btn-fill-demo">Autofill</button>
+        </div>
+        <form id="form-login">
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email Address</label>
+            <input type="email" id="login-email" class="form-input" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem;">Sign In</button>
+        </form>
+        <form id="form-register" style="display: none;">
+          <div class="form-group">
+            <label class="form-label" for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" class="form-input" placeholder="John Doe" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" class="form-input" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Password</label>
+            <input type="password" id="reg-password" class="form-input" placeholder="••••••••" minlength="6" required>
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem;">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Receipt Modal -->
+  <div class="modal-backdrop" id="confirmation-modal">
+    <div class="modal-dialog" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Order Receipt & Invoice</h3>
+        <button class="drawer-close-btn" id="confirmation-modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="confirmation-content"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="border: none; padding-top: 0;">
+      <p>© 2026 CodeAlpha Full Stack Internship — Task 1 E-Commerce Store</p>
+      <a href="index.html" style="color: var(--primary); font-weight: 700;">Back to Storefront ↑</a>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/checkout.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
