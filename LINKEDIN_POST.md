@@ -32,7 +32,7 @@ Building an end-to-end e-commerce flow deepened my understanding of architecting
 
 🎥 Watch the quick video demo below for a complete walkthrough of the storefront, cart, checkout, and backend order processing!
 
-🔗 **GitHub Repository:** [Insert your GitHub Repo Link here, e.g., https://github.com/YOUR_USERNAME/CodeAlpha_ECommerce_Store]
+🔗 **GitHub Repository:** https://github.com/rupesh0411/CodeAlpha_ECommerce_Store
 
 A huge thank you to the team at **@CodeAlpha** for this incredible internship learning opportunity! 🙌
 
